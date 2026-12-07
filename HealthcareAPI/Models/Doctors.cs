@@ -20,4 +20,7 @@ public class Doctors : Users
     public float? Longitude { get; set; }
     public float? Latitude { get; set; }
     
+    public bool? IsMock { get; set; }
+    public bool? IsUnavailable { get; set; }
+    
 }

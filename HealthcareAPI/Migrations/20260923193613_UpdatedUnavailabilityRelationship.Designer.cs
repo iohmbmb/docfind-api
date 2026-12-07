@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HealthcareAPI.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260726143806_UnavailabilityPeriod")]
-    partial class UnavailabilityPeriod
+    [Migration("20260923193613_UpdatedUnavailabilityRelationship")]
+    partial class UpdatedUnavailabilityRelationship
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,8 +26,14 @@ namespace HealthcareAPI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ConsultationType")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool?>("IsForSomeone")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool?>("IsNewPatient")
                         .HasColumnType("INTEGER");
@@ -51,6 +57,31 @@ namespace HealthcareAPI.Migrations
                     b.HasIndex("PatientId");
 
                     b.ToTable("Appointments");
+                });
+
+            modelBuilder.Entity("HealthcareAPI.Models.DoctorWorkingHours", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Day")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.ToTable("DoctorWorkingHours");
                 });
 
             modelBuilder.Entity("HealthcareAPI.Models.MedicalRecords", b =>
@@ -85,10 +116,10 @@ namespace HealthcareAPI.Migrations
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateOnly>("EndDate")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateOnly>("StartDate")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -166,6 +197,12 @@ namespace HealthcareAPI.Migrations
                     b.Property<float>("HourlyRate")
                         .HasColumnType("REAL");
 
+                    b.Property<float?>("Latitude")
+                        .HasColumnType("REAL");
+
+                    b.Property<float?>("Longitude")
+                        .HasColumnType("REAL");
+
                     b.Property<string>("PracticeAddress")
                         .HasColumnType("TEXT");
 
@@ -211,15 +248,6 @@ namespace HealthcareAPI.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("HealthcareAPI.Models.UnavailabilityPeriod", b =>
-                {
-                    b.HasOne("HealthcareAPI.Models.Doctors", null)
-                        .WithMany()
-                        .HasForeignKey("DoctorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("HealthcareAPI.Models.WaitlistAppointments", b =>
                 {
                     b.HasOne("HealthcareAPI.Models.Appointments", "Appointment")
@@ -227,6 +255,36 @@ namespace HealthcareAPI.Migrations
                         .HasForeignKey("AppointmentId");
 
                     b.Navigation("Appointment");
+                });
+
+            modelBuilder.Entity("HealthcareAPI.Models.Doctors", b =>
+                {
+                    b.OwnsOne("HealthcareAPI.Models.ConsultationType", "ConsultationType", b1 =>
+                        {
+                            b1.Property<Guid>("DoctorsId")
+                                .HasColumnType("TEXT");
+
+                            b1.PrimitiveCollection<string>("Existing")
+                                .IsRequired()
+                                .HasColumnType("TEXT");
+
+                            b1.PrimitiveCollection<string>("New")
+                                .IsRequired()
+                                .HasColumnType("TEXT");
+
+                            b1.HasKey("DoctorsId");
+
+                            b1.ToTable("Users");
+
+                            b1
+                                .ToJson("ConsultationType")
+                                .HasColumnType("TEXT");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DoctorsId");
+                        });
+
+                    b.Navigation("ConsultationType");
                 });
 #pragma warning restore 612, 618
         }

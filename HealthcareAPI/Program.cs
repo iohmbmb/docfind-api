@@ -1,11 +1,14 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using HealthcareAPI.DataSeeders;
 using HealthcareAPI.Endpoints;
 using HealthcareAPI.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -77,6 +80,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated(); // Creates the file and tables on the fly
+    MedicalDataSeeder.SeedMedicalSystem(db);
 }
 
 app.UseCors("AllowAngularApp");
@@ -97,6 +101,26 @@ app.MapDoctorEndpoints();
 app.MapAppointmentEndpoints();
 app.MapScheduleEndpoints();
 app.MapSearchEndpoints();
+
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    var addresses = app.Services
+        .GetRequiredService<IServer>()
+        .Features
+        .Get<IServerAddressesFeature>()?
+        .Addresses;
+
+    if (addresses is not null)
+    {
+        foreach (var address in addresses)
+        {
+            app.Logger.LogInformation(
+                "API Documentation: {Url}",
+                $"{address.TrimEnd('/')}/scalar"
+            );
+        }
+    }
+});
 
 app.Run();
 

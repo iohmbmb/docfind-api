@@ -71,6 +71,9 @@ namespace HealthcareAPI.Migrations
                     b.Property<TimeOnly>("EndTime")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("IsMock")
+                        .HasColumnType("INTEGER");
+
                     b.Property<TimeOnly>("StartTime")
                         .HasColumnType("TEXT");
 
@@ -113,16 +116,18 @@ namespace HealthcareAPI.Migrations
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateOnly?>("EndDate")
+                    b.Property<DateOnly>("EndDate")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateOnly?>("StartDate")
+                    b.Property<bool?>("IsMock")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("StartDate")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DoctorId")
-                        .IsUnique();
+                    b.HasIndex("DoctorId");
 
                     b.ToTable("UnavailabilityPeriod");
                 });
@@ -194,6 +199,12 @@ namespace HealthcareAPI.Migrations
 
                     b.Property<float>("HourlyRate")
                         .HasColumnType("REAL");
+
+                    b.Property<bool?>("IsMock")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("IsUnavailable")
+                        .HasColumnType("INTEGER");
 
                     b.Property<float?>("Latitude")
                         .HasColumnType("REAL");

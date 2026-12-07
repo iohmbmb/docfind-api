@@ -12,12 +12,7 @@ public static class SearchEndpoints
             const float tolerance = 0.15f;
             var workHours = await context.DoctorWorkingHours.ToListAsync();
             var unavailabilities = await context.UnavailabilityPeriod.ToListAsync();
-            var doctors = await context.Doctors.Where(d =>
-                d.Latitude >= latitude - tolerance &&
-                d.Latitude <= latitude + tolerance &&
-                d.Longitude >= longitude - tolerance &&
-                d.Longitude <= longitude + tolerance &&
-                d.Specialty == specialty).ToListAsync();
+            var doctors = await context.Doctors.Where(d => d.Specialty == specialty).ToListAsync();
             
             var today = DateOnly.FromDateTime(DateTime.Now);
 

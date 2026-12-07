@@ -1,4 +1,5 @@
 using Bogus;
+using HealthcareAPI.Migrations;
 using HealthcareAPI.Models;
 using Microsoft.AspNetCore.Identity;
 
@@ -48,14 +49,7 @@ public static class MedicalDataSeeder
         var newPatientOptions = new[] { "Initial Consultation", "Comprehensive Intake", "First-time Assessment", "New Patient Screening" };
         var existingPatientOptions = new[] { "Routine Follow-up", "Prescription Refill Visit", "Chronic Care Review", "Results Discussion" };
         
-        var ivryPriorityAnchor = (Suburb:"Ivry-sur-Seine", Postcode:"94200", Lat:48.8130f, Lng:2.3882f);
-        var alternativeAnchors = new[]
-        {
-            (Suburb: "Paris", Postcode: "75001", Lat:48.8566f, Lng:2.3522f),
-            (Suburb:"Vitry-sur-Seine", Postcode:"94400", Lat:48.7875f, Lng:2.3928f),
-            (Suburb:"Villejuif", Postcode:"94800", Lat:48.7900f, Lng:2.3600f),
-            (Suburb:"Charenton-le-Pont", Postcode:"94220", Lat:48.8211f, Lng:2.4144f)
-        };
+        var priorityAnchor = (Suburb:"Suburb", Postcode:"XXXX", Lat:1.8130f, Lng:1.3882f);
 
         var doctorTestFaker = new Faker<Doctors>()
             .RuleFor(d => d.Id, f => Guid.NewGuid())
@@ -83,23 +77,14 @@ public static class MedicalDataSeeder
             .RuleFor(d => d.Biography, f => f.Lorem.Paragraph(10))
             .FinishWith((f, d) =>
             {
-                // 60% probability of choosing Ivry-sur-Seine, 40% choosing the other 4 local areas
-                var chosenAnchor = f.Random.Bool(0.60f) 
-                    ? ivryPriorityAnchor 
-                    : f.PickRandom(alternativeAnchors);
-
-                // Tiny structural offset (approx 50 to 200 meters) so pins don't overlap exactly
-                float latOffset = (float)f.Random.Double(-0.002, 0.002);
-                float lngOffset = (float)f.Random.Double(-0.003, 0.003);
-
-                d.Latitude = chosenAnchor.Lat + latOffset;
-                d.Longitude = chosenAnchor.Lng + lngOffset;
+                d.Latitude = priorityAnchor.Lat;
+                d.Longitude = priorityAnchor.Lng;
         
                 d.PracticeName = $"Cabinet du Dr. {d.LastName}";
                 d.PracticeAddress = $"{f.Address.BuildingNumber()} {f.Address.StreetName()}";
-                d.PracticeSuburb = chosenAnchor.Suburb;
-                d.PracticeState = "Île-de-France";
-                d.PracticePostcode = chosenAnchor.Postcode;
+                d.PracticeSuburb = priorityAnchor.Suburb;
+                d.PracticeState = "State";
+                d.PracticePostcode = priorityAnchor.Postcode;
 
                 d.FirstName = $"Dr. {d.FirstName}";
                 d.IsMock = true;
@@ -157,44 +142,40 @@ public static class MedicalDataSeeder
             .RuleFor(d => d.Biography, f => f.Lorem.Paragraph(10))
             .FinishWith((f, d) =>
             {
-                // 60% probability of choosing Ivry-sur-Seine, 40% choosing the other 4 local areas
-                var chosenAnchor = f.Random.Bool(0.60f) 
-                    ? ivryPriorityAnchor 
-                    : f.PickRandom(alternativeAnchors);
-
-                // Tiny structural offset (approx 50 to 200 meters) so pins don't overlap exactly
-                float latOffset = (float)f.Random.Double(-0.002, 0.002);
-                float lngOffset = (float)f.Random.Double(-0.003, 0.003);
-
-                d.Latitude = chosenAnchor.Lat + latOffset;
-                d.Longitude = chosenAnchor.Lng + lngOffset;
+                d.Latitude = priorityAnchor.Lat;
+                d.Longitude = priorityAnchor.Lng;
         
                 d.PracticeName = $"Cabinet du Dr. {d.LastName}";
                 d.PracticeAddress = $"{f.Address.BuildingNumber()} {f.Address.StreetName()}";
-                d.PracticeSuburb = chosenAnchor.Suburb;
-                d.PracticeState = "Île-de-France";
-                d.PracticePostcode = chosenAnchor.Postcode;
+                d.PracticeSuburb = priorityAnchor.Suburb;
+                d.PracticeState = "State";
+                d.PracticePostcode = priorityAnchor.Postcode;
 
                 d.FirstName = $"Dr. {d.FirstName}";
                 d.IsMock = true;
             });
 
-        List<Doctors> doctors = doctorFaker.Generate(15);
+        List<Doctors> doctors = doctorFaker.Generate(100);
         context.Doctors.AddRange(doctors);
 
         var workDays = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
         var workHourFaker = new Faker<DoctorWorkingHours>()
             .RuleFor(w => w.Id, f => Guid.NewGuid())
-            .RuleFor(w => w.DoctorId, f => f.PickRandom(doctors).Id)
             .RuleFor(w => w.Day, f => f.PickRandom(workDays))
             .RuleFor(w => w.StartTime,
                 f => TimeOnly.FromTimeSpan(f.PickRandom(new[] { TimeSpan.FromHours(8), TimeSpan.FromHours(9) })))
-            .RuleFor(w => w.EndTime,
+            .RuleFor(w => w.EndTime,                    
                 f => TimeOnly.FromTimeSpan(f.PickRandom(new[] { TimeSpan.FromHours(16), TimeSpan.FromHours(17) })))
             .FinishWith((f, w) => w.IsMock = true);
 
-        List<DoctorWorkingHours> workingHoursList = workHourFaker.Generate(40);
-        context.DoctorWorkingHours.AddRange(workingHoursList);
+        var allWorkHours = new List<DoctorWorkingHours>();
+        foreach(var d in doctors){
+            var shiftsForThisDoc = workHourFaker
+                .RuleFor(w => w.DoctorId, d.Id)
+                .Generate(3);
+            allWorkHours.AddRange(shiftsForThisDoc);
+        }
+        context.DoctorWorkingHours.AddRange(allWorkHours);
 
         var unavailabilityFaker = new Faker<UnavailabilityPeriod>()
             .RuleFor(u => u.Id, f => Guid.NewGuid())
@@ -203,7 +184,7 @@ public static class MedicalDataSeeder
             .RuleFor(u => u.EndDate, (f, u) => u.StartDate.AddDays(f.Random.Number(1, 5)))
             .FinishWith((f, u) => u.IsMock = true);
         
-        List<UnavailabilityPeriod> unavailabilityPeriods = unavailabilityFaker.Generate(10);
+        List<UnavailabilityPeriod> unavailabilityPeriods = unavailabilityFaker.Generate(100);
         context.UnavailabilityPeriod.AddRange(unavailabilityPeriods);
     
         context.SaveChanges();

@@ -98,7 +98,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/nix/store/zvzs17qgn80dqq31c8hqqbiwbg8sgi7k-dotnet-sdk-9.0.320/share/dotnet/sdk/9.0.320/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/nix/store/3kvk55lf6ysa56q97jds147lf8qam4mm-dotnet-sdk-9.0.321/share/dotnet/sdk/9.0.321/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

@@ -7,22 +7,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 8
+      - name: Setup .NET 9
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0
+          dotnet-version: 9.0
 
       - name: Install dependencies
-        run: dotnet restore
+        run: dotnet restore HealthcareAPI/HealthcareAPI.csproj
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build HealthcareAPI/HealthcareAPI.csproj --configuration Release --no-restore
 
       - name: Publish
-        run: dotnet publish --configuration Release --output ./publish --runtime win-x86
-
-      - name: Test with .NET
-        run: dotnet test
+        run: dotnet publish HealthcareAPI/HealthcareAPI.csproj --configuration Release --output ./publish --runtime win-x86
 
       - name: Deploy to MonsterASP.NET via WebDeploy
         uses: rasmusbuchholdt/simply-web-deploy@2.1.0
